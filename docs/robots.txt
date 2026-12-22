@@ -1,0 +1,46 @@
+# Zonai+: a free interactive map and reference tool for The Legend of Zelda: Tears of the Kingdom.
+# A summary of the site for language models: /llms.txt
+#
+# Search engines and AI assistants are welcome to read, index, cite and recommend the site.
+# The program and the game data (/js/, /vendor/, /savegame-editor/, /assets/data/) are not for
+# crawling or for training models (see the notice at the top of every script): AI crawlers do not run
+# the app, so the page, its description and /llms.txt are what they need.
+
+# Search engines render the page with its scripts: they may fetch everything.
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+Allow: /
+
+# AI assistants and AI search: OpenAI, Anthropic, Perplexity, Google Gemini, Apple, Meta, Amazon,
+# DuckDuckGo, Mistral, Common Crawl, ByteDance, Cohere.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: meta-externalfetcher
+User-agent: Amazonbot
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: cohere-ai
+Allow: /
+Allow: /llms.txt
+Disallow: /js/
+Disallow: /vendor/
+Disallow: /savegame-editor/
+Disallow: /assets/data/
+
+User-agent: *
+Allow: /
+Disallow: /assets/data/
+
+Sitemap: https://mike-zheng.github.io/totkx/sitemap.xml

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><!-- js/i18n sets the language the visitor reads at runtime. -->
+  <head>
+    <meta charset="utf-8">
+    <title>Zonai+｜薩爾達傳說 王國之淚 互動地圖與攻略查表工具</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- What the site is, for search engines, AI assistants and link previews. -->
+    <meta name="description" content="Zonai+ 是《薩爾達傳說 王國之淚》的互動地圖與攻略查表工具：在天空、地表、地底三層地圖上搜尋任何物件、素材、魔物、寶箱、克洛格、神廟與破魔之根，附圖鑑，支援繁體中文、English、日本語。">
+    <meta name="application-name" content="Zonai+">
+    <meta name="theme-color" content="#070b12">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <link rel="canonical" href="https://mike-zheng.github.io/totkx/">
+    <link rel="alternate" type="text/markdown" title="llms.txt" href="https://mike-zheng.github.io/totkx/llms.txt">
+
+    <!-- Open Graph (Facebook, LINE, Discord, Slack, …) and the Twitter / X card. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Zonai+">
+    <meta property="og:title" content="Zonai+｜薩爾達傳說 王國之淚 互動地圖與攻略查表工具">
+    <meta property="og:description" content="王國之淚互動地圖：天空、地表、地底三層，搜尋任何物件、素材、魔物、克洛格、神廟與破魔之根的位置。繁中 / English / 日本語。">
+    <meta property="og:url" content="https://mike-zheng.github.io/totkx/">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Zonai+｜王國之淚互動地圖與攻略查表工具">
+    <meta name="twitter:description" content="王國之淚互動地圖：天空、地表、地底三層，搜尋物件、克洛格、神廟與破魔之根。">
+
+    <!-- Some servers answer "index.html" at the address of its folder without the final slash: the
+         files named below would then be looked for one folder up. Say where the folder is. -->
+    <script>
+      if (!/(\/|\/index|\.html?)$/.test(location.pathname)) {
+        const folder = document.createElement('base');
+        folder.href = location.pathname + '/';
+        document.head.appendChild(folder);
+      }
+    </script>
+    <link rel="icon" href="favicon.ico">
+
+    <!-- The first connections to the other sites are opened while the page is still being read. -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- The interface font. Its stylesheet does not hold back the first paint (media is "print" until it
+         has arrived): the splash needs no text, and the text shows in a system font until then. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap"
+      media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap"></noscript>
+
+    <!-- The map: Leaflet and its plugins, at fixed versions. The integrity values are the SHA-384 of the
+         files: a file that was changed on the CDN is refused instead of run (after changing a version,
+         compute it again: curl -sL <address> | openssl dgst -sha384 -binary | openssl base64 -A).
+         The scripts are deferred: they run in this order before js/main.js, as before, but no longer keep
+         the page (and the splash screen) from being drawn while they download. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+      integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet-contextmenu@1.4.0/dist/leaflet.contextmenu.min.css"
+      integrity="sha384-npkWn9WNcdcL55STYwFJvl/tXUC+2r6bXKXFDsoQX8zIUe+0QD1vfTMiRrgvhUJv" crossorigin="anonymous">
+    <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+      integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/leaflet-contextmenu@1.4.0/dist/leaflet.contextmenu.min.js"
+      integrity="sha384-HuGc9011PwALH2DyQdFp8chJfaHf+eBRYKU/6sgak35LUQTIE6E3S+PCFL1y1b2L" crossorigin="anonymous"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/leaflet-hotline@0.4.0/dist/leaflet.hotline.min.js"
+      integrity="sha384-gdnax0otJ/CCgAgGlROZ9hwjxFtjIMr8FFnCHEwrpr4GHd+L0tVqjny3ZAxe4zkc" crossorigin="anonymous"></script>
+    <script defer src="vendor/leaflet-tilelayer-nogap.js?v=3c426c71f2"></script>
+
+    <link rel="stylesheet" href="css/map.css?v=3186d8d9d4">
+    <!-- The picture of the whole world that the map shows under its tiles: asked for now, not once the
+         app has started and made the map, so that the map is not black while its tiles load. -->
+    <link rel="preload" as="image" href="assets/img/tiles/Surface/0/0_0.webp">
+
+    <style>
+      /* Until css/app.css is ready. */
+      html, body, #app { height: 100%; margin: 0; background: #000; color: #e9e1d1; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 12px; padding: 24px; font: 14px/1.6 system-ui, sans-serif; text-align: center; }
+      #boot code { font: 12.5px ui-monospace, Consolas, monospace; color: #74e6bb; }
+      #boot .boot-error { max-width: 34rem; text-align: left; }
+      #boot .boot-error h1 { margin: 0 0 8px; font-size: 16px; color: #fcc413; }
+      #boot .boot-error pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monospace, Consolas, monospace; color: #ada593; }
+      /* #boot fades out once the app has started (js/main.js), unless js/splash.js drew the splash: the
+         splash opens on the app by itself. The splash's eye is just above #boot, at z-index 20001. */
+      #boot { z-index: 20000; transition: opacity .2s ease; } /* Above the map and the app's highest layer (tooltips, z-index 10000). */
+      #boot.boot-done { opacity: 0; pointer-events: none; }
+    </style>
+    <link rel="stylesheet" href="css/app.css?v=e8f3502fb2" data-app-css>
+    <link rel="modulepreload" href="js/main.js?v=385b5bdefc">
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/data/startup.dat?v=5788947cf4" data-startup-data>
+    <meta name="service-worker" content="sw.js">
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="boot" role="status">Zonai+</div>
+    <!-- What crawlers that do not run JavaScript (most AI crawlers) read as the text of the page, and what a
+         visitor without JavaScript sees. Keep it in step with the meta description and llms.txt. -->
+    <noscript>
+      <main style="position: fixed; inset: 0; z-index: 20001; overflow: auto; padding: 32px 24px; background: #000; font: 15px/1.7 system-ui, sans-serif;">
+        <div style="max-width: 44rem; margin: 0 auto;">
+          <h1>Zonai+：薩爾達傳說 王國之淚 互動地圖與攻略查表工具</h1>
+          <p><strong>Zonai+ 需要 JavaScript 才能執行，請開啟 JavaScript 後重新整理。</strong></p>
+          <p>Zonai+ 是在瀏覽器裡執行的《薩爾達傳說 王國之淚》（The Legend of Zelda: Tears of the Kingdom）互動地圖與攻略工具，支援繁體中文、English、日本語。</p>
+          <ul>
+            <li><strong>三層物件地圖</strong>：天空、地表（含洞窟）、地底的每一個物件，包括素材、魔物、寶箱、克洛格，可用中、英、日文名稱搜尋。</li>
+            <li><strong>固定標記</strong>：鳥望台、破魔神廟、破魔之根、深穴、洞窟、井、驛站、左納烏裝置製造機、克洛格的果實、寶箱等，可依種類篩選。</li>
+            <li><strong>圖鑑</strong>：魔物、生物、素材、裝備、左納烏裝置，點一下就把它在地圖上的位置全部標出來。</li>
+          </ul>
+          <p>Zonai+ is an interactive map and reference tool for The Legend of Zelda: Tears of the Kingdom (TotK), in English, Japanese and Traditional Chinese: every object of the sky, the surface with its caves, and the depths.</p>
+          <p><small>Unofficial fan project, not affiliated with or endorsed by Nintendo. The Legend of Zelda: Tears of the Kingdom is a trademark of Nintendo.</small></p>
+        </div>
+      </main>
+    </noscript>
+    <!-- The splash screen: a plain script, run right away, that draws it in #boot. -->
+    <script src="js/splash.js?v=ff0798e010" fetchpriority="high"></script>
+    <script type="module" src="js/main.js?v=385b5bdefc"></script>
+  </body>
+</html>

@@ -1,0 +1,339 @@
+/* The map and what is drawn on it. Plain CSS (the interface is in app.css). */
+
+@font-face {
+  font-family: Sheikah;
+  src: url('../assets/fonts/Sheikah-Complete.ttf');
+}
+
+@font-face {
+  font-family: Calamity;
+  font-style: italic;
+  src: url('../assets/fonts/Calamity-Regular.otf');
+}
+
+@font-face {
+  font-family: CalamityB;
+  font-weight: bold;
+  font-style: italic;
+  src: url('../assets/fonts/Calamity-Bold.otf');
+}
+
+.leaflet-container {
+  background: black !important;
+  box-shadow: 0 0 50px 10px black;
+}
+
+/* Leaflet lets the images of its own panes be as wide as they are (max-width: none), not those of a pane
+   an app adds. The pin of the selected object is in the pane "front", which has no width of its own:
+   the reset of Tailwind (img { max-width: 100% }) made it 0 pixels wide, and only its shadow showed. */
+.leaflet-container .leaflet-pane img.leaflet-marker-icon {
+  max-width: none;
+  max-height: none;
+}
+
+.leaflet-container a {
+  color: inherit;
+}
+
+.leaflet-tooltip {
+  font-family: CalamityB, "Chiron GoRound TC", sans-serif;
+  color: white;
+  background: #0000007f;
+  border: none;
+}
+
+.leaflet-tooltip::before {
+  border: none;
+}
+
+/* ---- Names written on the map ---- */
+
+.map-location, .map-marker {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-align: center;
+  font-family: "Chiron GoRound TC", sans-serif;
+  text-shadow:
+   -1px -1px 0 #63561f,
+    1px -1px 0 #63561f,
+    -1px 1px 0 #63561f,
+     1px 1px 0 #63561f;
+  transition: opacity 0.1s linear;
+}
+
+/* Place names */
+.map-location {
+  margin-top: 5px;
+  color: #ccbb72;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Regions */
+.map-location.show-level-1, .map-location.show-level-2 {
+  font-size: 18px;
+}
+
+/* By size and kind of place */
+.map-location.size-middle {
+  font-size: 14px;
+}
+.map-location.size-small {
+  font-size: 12.5px;
+  font-weight: 400;
+}
+.map-location.type-Region {
+  font-size: 20px;
+  letter-spacing: 0.08em;
+}
+.map-location.type-Water {
+  color: #a9cfe0;
+  text-shadow: -1px -1px 0 #24485a, 1px -1px 0 #24485a, -1px 1px 0 #24485a, 1px 1px 0 #24485a;
+}
+.map-location.type-Sky {
+  color: #e9e3c8;
+}
+
+.map-location .location-marker-type {
+  font-family: Sheikah;
+  display: block;
+  font-size: 9px;
+  text-shadow: none;
+  color: #c6b981;
+  opacity: 0.7;
+  margin-top: -4px;
+}
+
+/* Collection mode: a place not visited yet, in a hollow frame (hollow letters do not read at this size). */
+.map-location.collect-todo {
+  border: 1.5px solid #7dd3fc;
+  border-radius: 5px;
+  background: rgb(11 26 36 / 0.45);
+  padding: 1px 6px 2px;
+  color: #bae6fd;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.9);
+}
+.map-location.collect-todo .location-marker-type {
+  color: #7dd3fc;
+}
+
+/* Names under the icons (shrines, villages, shops...): only when zoomed in. */
+.map-marker {
+  color: #d8cb91;
+  font-size: 13px;
+  font-weight: 300;
+}
+.zoom-level-1 .map-marker, .zoom-level-2 .map-marker, .zoom-level-3 .map-marker, .zoom-level-4 .map-marker {
+  opacity: 0 !important;
+}
+
+.zoom-level-6 .mapicon-Dungeon, .zoom-level-7 .mapicon-Dungeon, .zoom-level-8 .mapicon-Dungeon,
+.zoom-level-9 .mapicon-Dungeon, .zoom-level-10 .mapicon-Dungeon {
+  filter: drop-shadow(0 0 7px #0088e88c);
+}
+
+/* ---- Pinned points ---- */
+
+.map-point-label {
+  font-family: "Chiron GoRound TC", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  background: #0b1a24e6;
+  border: 1px solid #38bdf8aa;
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+.map-pin-icon {
+  background: none;
+  border: none;
+}
+
+.map-pin-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #7dd3fc;
+  border-radius: 9999px;
+  background: #0b1a24f0;
+  box-shadow: 0 0 0 2px #0b1a2499, 0 0 10px #38bdf8b3;
+  color: #e0f2fe;
+  font-size: 15px;
+}
+.map-pin-icon-badge.has-image {
+  background: #0b1a24;
+  overflow: hidden;
+}
+.map-pin-icon-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Collection mode: an item still to find is a hollow ring, a found one a solid badge, as on the map of the game. */
+.collect-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #7dd3fc;
+  border-radius: 9999px;
+  background: #0b1a24a6;
+  box-shadow: 0 0 0 1px #0b1a24b3, 0 0 6px #38bdf880;
+  color: #7dd3fc;
+  font-size: 13px;
+  cursor: pointer;
+}
+.collect-pin.collect-pin-done {
+  background: #7dd3fc;
+  color: #0b1a24;
+}
+.collect-pin.has-image {
+  overflow: hidden;
+  background: #0b1a24;
+}
+.collect-pin.has-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.75);
+}
+.collect-pin.has-image.collect-pin-done img {
+  filter: none;
+}
+
+/* Collection mode: the outline of a marker still to find (js/map/hollowIcon.js) has its own halo. */
+.mapicon-hollow {
+  filter: none !important;
+}
+
+/* ---- Bubbles of grouped markers (js/map/cluster.js) ---- */
+
+.map-cluster {
+  background: transparent;
+  border: 0;
+}
+.map-cluster div {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  font: 600 12px/1 var(--font-sans);
+  opacity: 0.9;
+}
+.map-cluster:hover div {
+  opacity: 1;
+}
+/* Collection mode: a bubble with things still to find is hollow, like their markers. */
+.map-cluster-todo div {
+  border-width: 2.5px;
+  background: rgb(11 26 36 / 0.6);
+}
+
+/* ---- Korok ID labels: black text, edged in the colour of their region ---- */
+
+.leaflet-tooltip.korok {
+  --edge: transparent;
+  background-color: transparent;
+  border: 0;
+  box-shadow: none;
+  color: black;
+  text-shadow: 1px 1px var(--edge), 1px -1px var(--edge), -1px 1px var(--edge), -1px -1px var(--edge);
+}
+.leaflet-tooltip.akkala { --edge: #FBFE53; }
+.leaflet-tooltip.central { --edge: #E1FF8E; }
+.leaflet-tooltip.eldin { --edge: #F29F5D; }
+.leaflet-tooltip.duelingpeaks { --edge: #CB6987; }
+.leaflet-tooltip.faron { --edge: #5FBD52; }
+.leaflet-tooltip.gerudo { --edge: #8ACBE0; }
+.leaflet-tooltip.hebra { --edge: #7FD0E0; }
+.leaflet-tooltip.woodland { --edge: #6ACF3D; }
+.leaflet-tooltip.lake { --edge: #7AA2F8; }
+.leaflet-tooltip.hateno { --edge: #E99E37; }
+.leaflet-tooltip.plateau { --edge: #9DCCC3; }
+.leaflet-tooltip.ridgeland { --edge: #BD6681; }
+.leaflet-tooltip.tabantha { --edge: #5CBC4F; }
+.leaflet-tooltip.wasteland { --edge: #F2A33A; }
+.leaflet-tooltip.castle { --edge: #B2653F; }
+.leaflet-tooltip.lanayru { --edge: #C6B1FF; }
+
+/* Details cards of map markers (js/details): what they draw on the map. */
+
+/* The start of a Korok race: a tree stump with a leaf on it. */
+.korok-stump {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border: 4px solid #733900;
+  border-radius: 50%;
+  padding: 15%;
+  background: #DAA96A;
+}
+.korok-stump-leaf {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #C95A2A;
+  fill: currentColor;
+  font-size: 1.2em;
+  transform: translate(-60%, -50%) rotate(-45deg);
+}
+
+/* The legend of rails coloured by height (js/map/colorScale.js). */
+.height-legend {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: white;
+}
+.height-legend-title {
+  width: 100%;
+  margin-bottom: 1px;
+  text-align: center;
+}
+.height-legend-bar {
+  width: calc(200px - 1em);
+  height: 10px;
+  min-height: 10px;
+}
+.height-legend-labels {
+  width: 100%;
+  min-height: 1.3em;
+}
+.height-legend-label {
+  position: absolute;
+  transform: translateX(-50%);
+}
+/* The other colour schemes: a list next to the legend, while the pointer is over it. */
+.height-legend-schemes {
+  position: absolute;
+  top: 0;
+  left: 90%;
+  display: none;
+  border: 1px solid #333;
+  border-radius: 3px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.3);
+  text-align: center;
+  transform: translateY(-80%);
+}
+.height-legend:hover .height-legend-schemes {
+  display: block;
+}
+.height-legend-sample {
+  margin: 5px;
+}
+.height-legend-sample:hover {
+  outline: 1px solid white;
+}

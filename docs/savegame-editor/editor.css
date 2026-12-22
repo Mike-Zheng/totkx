@@ -1,0 +1,597 @@
+/*
+	Savegame editor inside the "Advanced save editing" dialog of Zonai+.
+	Replaces zelda-totk.css of the original editor: same class names (the scripts build rows, dialogs, menus,
+	toasts and tooltips with them), laid out for a dialog and drawn in the Zonai theme of css/app.css, as the
+	BotW editor of Sheikah+ (botwx) is in the Sheikah theme.
+*/
+
+:root{
+	color-scheme:dark;
+	--bg:#0b1615;
+	--bg-raised:#0f1d1b;
+	--surface:rgb(0 0 0 / .25);
+	--line:rgb(226 222 211 / .12);
+	--line-strong:rgb(226 222 211 / .26);
+	--text:#e9e1d1;
+	--text-strong:#efe9dd;
+	--muted:#ada593;
+	--dim:#857e70;
+	--tan:#e2ded3;
+	--accent:#3fd6a0;
+	--accent-soft:#74e6bb;
+	--accent-pale:#d2f9e8;
+	--accent-dark:#072c23;
+	--glow:rgb(88 224 176 / .55);
+	--golden:#fcc413;
+	--danger:#fca5a5;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+	margin:0;
+	display:flex;
+	flex-direction:column;
+	overflow:hidden;
+	background:var(--bg);
+	color:var(--text);
+	font:13px/1.5 'Chiron GoRound TC','Noto Sans TC','Microsoft JhengHei','Hiragino Sans',system-ui,sans-serif;
+	-webkit-font-smoothing:antialiased;
+	cursor:default;
+}
+a,.external-link{color:var(--accent)}
+a:hover,.external-link:hover{color:var(--accent-soft)}
+small{color:var(--muted)}
+strong{font-weight:600}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{border-radius:99px;background:rgb(255 255 255 / .15);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgb(255 255 255 / .25)}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+
+/* helpers used by the scripts */
+.hide,.hidden{display:none}
+.clickable{cursor:pointer}
+.help:hover{cursor:help}
+.mono{font-family:Consolas,ui-monospace,monospace}
+.text-left{text-align:left}
+.text-right{text-align:right}
+.text-center{text-align:center}
+.text-mute{color:var(--muted)}
+.text-danger{color:var(--danger) !important}
+.text-ellipsis{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.full-width{width:100% !important;max-width:100% !important}
+.mb-5{margin-bottom:5px}
+.mb-10{margin-bottom:10px}
+.mb-15{margin-bottom:15px}
+.mb-20{margin-bottom:20px}
+
+/* ---- forms ---- */
+input[type=text],input[type=number],input:not([type]),select{
+	height:28px;
+	min-width:0;
+	padding:0 8px;
+	border:1px solid var(--line-strong);
+	border-radius:6px;
+	background-color:rgb(0 0 0 / .35);
+	color:var(--text-strong);
+	font:inherit;
+	font-size:12px;
+	transition:border-color .15s, box-shadow .15s, background-color .15s;
+}
+select{cursor:pointer}
+input[type=text]:hover,input[type=number]:hover,input:not([type]):hover,select:hover{border-color:rgb(255 255 255 / .25)}
+input[type=text]:focus,input[type=number]:focus,input:not([type]):focus,select:focus{
+	outline:none;
+	border-color:rgb(63 214 160 / .7);
+	box-shadow:0 0 0 2px rgb(63 214 160 / .2);
+}
+input[type=text]:disabled,input[type=number]:disabled,select:disabled{color:var(--dim);background-color:rgb(255 255 255 / .04);border-color:var(--line);cursor:default}
+input.error,select.error{border-color:#f87171 !important;box-shadow:0 0 0 2px rgb(248 113 113 / .25) !important}
+input::placeholder{color:var(--dim)}
+input[type=checkbox],input[type=radio]{width:15px;height:15px;margin:0;accent-color:#1dbb86;cursor:pointer;vertical-align:middle}
+option,optgroup{background:var(--bg);color:var(--text-strong)}
+label{cursor:pointer}
+select.small,input.small{width:74px}
+/* inputs with a picture of the effect (modifiers of weapons, effects of food): set by the scripts */
+input[type=text].with-icon{padding-left:32px;background-repeat:no-repeat;background-size:18px 12px;background-position:left 8px center}
+
+/* ---- buttons: the two-layer border of the theme ---- */
+button{
+	display:inline-flex;
+	align-items:center;
+	justify-content:center;
+	gap:6px;
+	height:28px;
+	padding:0 12px;
+	border:1px solid rgb(226 222 211 / .3);
+	border-radius:4px;
+	background:rgb(0 0 0 / .4);
+	color:var(--text-strong);
+	font:inherit;
+	font-size:12px;
+	font-weight:500;
+	white-space:nowrap;
+	cursor:pointer;
+	transition:border-color .15s, background-color .15s, box-shadow .15s, color .15s;
+}
+button:hover{
+	border-color:rgb(226 222 211 / .7);
+	background:rgb(0 0 0 / .55);
+	box-shadow:inset 0 0 6px 1px rgb(246 231 152 / .18), 0 0 8px rgb(227 227 200 / .25);
+}
+button:focus-visible{outline:2px solid rgb(63 214 160 / .7);outline-offset:1px}
+button:disabled{opacity:.4;pointer-events:none}
+/* the primary button of the app (MarcDialogs names its own "colored blue") */
+button.btn-primary,button.colored.blue{
+	border-color:rgb(63 214 160 / .5);
+	background:rgb(7 44 35 / .8);
+	color:var(--accent-pale);
+}
+button.btn-primary:hover,button.colored.blue:hover{border-color:var(--accent);box-shadow:0 0 8px var(--glow)}
+button.btn-danger{border-color:rgb(248 113 113 / .3);background:rgb(239 68 68 / .1);color:#fca5a5}
+button.btn-danger:hover{border-color:rgb(248 113 113 / .6);background:rgb(239 68 68 / .2);box-shadow:none}
+button.btn-sm{padding:0 8px}
+.btn-icon{
+	width:14px;height:14px;flex:none;
+	fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+}
+/* the GitHub icons of the original editor are black: drawn light here */
+img.octicon{flex:none;width:14px;height:14px;filter:invert(.92);opacity:.9}
+/* a few of them are white already */
+img.octicon:is([src$="_check.svg"],[src$="_github.svg"],[src$="_heart.svg"],[src$="_kebab_vertical.svg"],[src$="_trash.svg"]){filter:none}
+
+/* ---- top bar ---- */
+#toolbar{flex:none;border-bottom:1px solid var(--line);background:rgb(0 0 0 / .2)}
+.toolbar-inner{display:flex;align-items:center;gap:8px;padding:8px 16px}
+.file-name{font-weight:600;color:var(--tan)}
+.file-version{padding:1px 8px;border:1px solid rgb(63 214 160 / .3);border-radius:99px;color:var(--accent-soft);font-size:11px}
+.file-version:empty{display:none}
+.toolbar-space{flex:1}
+
+/* ---- sections (left) and the selected one (right) ---- */
+#the-editor{flex:1;min-height:0}
+.editor-layout{display:flex;height:100%}
+.editor-nav{
+	flex:none;
+	display:flex;
+	flex-direction:column;
+	gap:2px;
+	width:168px;
+	padding:10px 8px;
+	overflow-y:auto;
+	border-right:1px solid var(--line);
+	background:rgb(0 0 0 / .2);
+}
+.nav-divider{flex:none;height:1px;margin:6px 8px;background:linear-gradient(to right, transparent, rgb(226 222 211 / .3), transparent)}
+.nav-link{
+	flex:none;
+	justify-content:flex-start;
+	gap:10px;
+	height:36px;
+	padding:0 10px;
+	border-color:transparent;
+	border-radius:6px;
+	background:none;
+	color:var(--muted);
+	font-size:13px;
+}
+.nav-link:hover{border-color:transparent;background:rgb(63 214 160 / .1);box-shadow:none;color:#a8f2d4}
+.nav-link.active{background:rgb(63 214 160 / .15);box-shadow:0 0 8px var(--glow);color:var(--accent-soft)}
+.nav-link span{overflow:hidden;text-overflow:ellipsis}
+/* assets/tabs.png holds twelve 128px icons in a row: drawn in the text colour */
+i.tab-icon{
+	flex:none;
+	width:22px;height:22px;
+	background-color:currentColor;
+	-webkit-mask:url('assets/tabs.png') no-repeat 0 0 / 264px 22px;
+	mask:url('assets/tabs.png') no-repeat 0 0 / 264px 22px;
+}
+i.tab-icon.home{-webkit-mask-position:0 0;mask-position:0 0}
+i.tab-icon.weapons{-webkit-mask-position:-22px 0;mask-position:-22px 0}
+i.tab-icon.bows{-webkit-mask-position:-44px 0;mask-position:-44px 0}
+i.tab-icon.shields{-webkit-mask-position:-66px 0;mask-position:-66px 0}
+i.tab-icon.clothes{-webkit-mask-position:-88px 0;mask-position:-88px 0}
+i.tab-icon.materials{-webkit-mask-position:-110px 0;mask-position:-110px 0}
+i.tab-icon.food{-webkit-mask-position:-132px 0;mask-position:-132px 0}
+i.tab-icon.other{-webkit-mask-position:-154px 0;mask-position:-154px 0}
+i.tab-icon.horses{-webkit-mask-position:-176px 0;mask-position:-176px 0}
+i.tab-icon.master{-webkit-mask-position:-198px 0;mask-position:-198px 0}
+i.tab-icon.devices{-webkit-mask-position:-220px 0;mask-position:-220px 0}
+
+.editor-main{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 0}
+.editor-main > div[id^=tab-]{padding-bottom:20px}
+
+h3{
+	display:flex;
+	align-items:center;
+	gap:8px;
+	margin:0 0 12px;
+	color:var(--tan);
+	font-size:15px;
+	font-weight:500;
+	letter-spacing:.04em;
+}
+h3::before{content:"";flex:none;width:4px;height:14px;border-radius:2px;background:var(--accent);box-shadow:0 0 6px var(--glow)}
+.editor-main > div[id^=tab-] > h3:not(:first-child){margin-top:24px}
+
+.card{padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+.card h3{margin-bottom:8px;font-size:13px}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:12px}
+.card-head h3{margin:0}
+.card-note{margin:10px 0 0;color:var(--muted);font-size:11.5px;line-height:1.6}
+.button-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* ---- home ---- */
+.home-grid{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:14px;align-items:start}
+.home-column{display:grid;gap:14px}
+.card-wide{grid-column:1 / -1}
+
+.field{display:flex;align-items:center;gap:12px;min-height:38px;padding:5px 0;border-top:1px solid rgb(226 222 211 / .07)}
+h3 + .field,.card > .field:first-child{border-top:none}
+.field > label,.field-label{flex:1;min-width:0;display:flex;align-items:center}
+.field > input[type=text],.field > select{flex:none;width:160px}
+.field > input.count{width:72px;text-align:right}
+.field > select.small{width:90px}
+.field-value{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.field-actions{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
+.field-stacked{flex-direction:column;align-items:stretch;gap:6px;padding:8px 0}
+.field-stacked > label,.field-stacked > .field-label{flex:none;color:var(--muted);font-size:12px}
+.field-group{display:flex;gap:8px}
+.field-group > *{flex:1;width:0}
+
+/* pictures of the map app: the marker badges, the catalog and the game's icons */
+.tool-icon{flex:none;display:inline-block;width:24px;height:24px;margin-right:8px;vertical-align:middle;object-fit:contain}
+.tool-icon.round{border:1px solid rgb(226 222 211 / .4);border-radius:50%;object-fit:cover}
+
+/* a count that opens an editor of its own (map pins, experience, pristine weapons) */
+.counter-button{gap:8px;font-variant-numeric:tabular-nums}
+.counter-button::after{
+	content:"";
+	width:12px;height:12px;
+	background-color:var(--accent);
+	-webkit-mask:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M12 20h9'/%3e%3cpath d='M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z'/%3e%3c/svg%3e") no-repeat center / contain;
+	mask:url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M12 20h9'/%3e%3cpath d='M16.4 3.6a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4Z'/%3e%3c/svg%3e") no-repeat center / contain;
+}
+.counter-value{display:inline-flex;align-items:center;gap:2px;color:var(--text-strong);font-variant-numeric:tabular-nums}
+.counter-value small{color:var(--dim)}
+
+/* progress of a count (SavegameEditor._refreshCounter) */
+.progress-bar{display:inline-block;width:64px;height:4px;margin-left:8px;border-radius:99px;background:rgb(255 255 255 / .1);overflow:hidden}
+.progress{height:100%;border-radius:99px;background:var(--golden)}
+.progress.complete{background:var(--accent);box-shadow:0 0 6px var(--glow)}
+
+/* completionism: one tile per kind; its buttons are shown once a mode is chosen */
+.completionism-mode{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;color:var(--muted);font-size:12px}
+.completionism-mode > span{margin-right:4px}
+.completionism-mode label{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:99px;color:var(--text)}
+.completionism-mode label:hover{border-color:rgb(63 214 160 / .4)}
+.completionism-mode label:has(> input:checked){border-color:rgb(63 214 160 / .6);background:rgb(63 214 160 / .12);color:var(--accent-pale)}
+.counter-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:8px}
+.container-counter{
+	display:flex;
+	flex-direction:column;
+	gap:4px;
+	padding:10px 12px;
+	border:1px solid var(--line);
+	border-radius:6px;
+	background:rgb(0 0 0 / .2);
+	transition:border-color .15s;
+}
+.container-counter:hover{border-color:rgb(63 214 160 / .3)}
+.counter-title{display:flex;align-items:center;gap:0;margin-bottom:2px;color:var(--tan)}
+.counter-title strong{font-weight:500}
+.counter-title small{margin-left:4px}
+.counter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:22px;color:var(--muted);font-size:12px}
+.counter-row > .counter-value:only-child{margin-left:auto}
+.completionism-actions-map,.completionism-actions-unlock{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.completionism-actions button{height:26px;padding:0 10px;font-size:11.5px}
+
+/* lists of names (experience) */
+.name-list{display:flex;flex-wrap:wrap;gap:4px 6px}
+.name-list > span{display:inline-block !important;min-width:0 !important;padding:2px 8px;border:1px solid var(--line);border-radius:99px;color:var(--text);font-size:12px}
+.name-list > div{color:var(--dim);text-align:left !important}
+
+/* ---- item lists: one card per item, built by Pouch.updateItemRow ---- */
+.item-list{display:grid;grid-template-columns:repeat(auto-fill, minmax(340px, 1fr));gap:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row-item{
+	position:relative;
+	align-items:flex-start;
+	min-height:60px;
+	padding:10px 12px;
+	border:1px solid var(--line);
+	border-radius:6px;
+	background:var(--surface);
+	transition:border-color .15s;
+}
+.row-item:hover{border-color:rgb(63 214 160 / .3)}
+.row-item-left{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:40px;padding-right:22px}
+.row-item-right{flex:none;width:172px}
+.row-item-right > div{display:flex;flex-direction:column;gap:4px}
+.row-item-right input,.row-item-right select{width:100%}
+.item-icon{flex:none;width:48px;height:48px;object-fit:contain}
+.item-name{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+.item-name.clickable:hover{color:var(--accent-soft);text-decoration:underline;text-decoration-color:rgb(63 214 160 / .7);text-underline-offset:3px}
+.item-number{position:absolute;top:2px;left:5px;color:var(--dim);font:10px/1 Consolas,ui-monospace,monospace}
+/* the menu of an item: top right of its card */
+.btn-menu-floating{
+	position:absolute;
+	top:6px;right:194px;
+	width:24px;height:24px;
+	padding:0;
+	border-color:transparent;
+	border-radius:50%;
+	background:none;
+	opacity:.5;
+}
+.btn-menu-floating:hover{border-color:transparent;background:rgb(63 214 160 / .12);box-shadow:none;opacity:1}
+.row-item:hover .btn-menu-floating{opacity:1}
+/* hidden while the item picker takes the place of the name */
+.row-item:has(.dropdown-item-container) .btn-menu-floating{display:none}
+
+/* abilities of the key items */
+#key-abilities{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#key-abilities label{display:inline-flex;align-items:center;gap:8px;padding:4px 10px 4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+#key-abilities label:hover{border-color:rgb(63 214 160 / .4)}
+#key-abilities label:has(> input:checked){border-color:rgb(63 214 160 / .5);background:rgb(63 214 160 / .08)}
+#key-abilities .item-icon{width:36px;height:36px}
+
+/* actions of a section: under its list, kept in view */
+.tab-actions{
+	position:sticky;
+	bottom:0;
+	z-index:5;
+	display:flex;
+	flex-wrap:wrap;
+	justify-content:center;
+	gap:8px;
+	margin:12px -20px 0;
+	padding:10px 20px;
+	border-top:1px solid var(--line);
+	background:rgb(11 22 21 / .95);
+}
+.editor-main > div[id^=tab-]:has(> .tab-actions:last-child){padding-bottom:0}
+
+/* the item picker that replaces the name of an item while it is changed */
+.dropdown-item-container{position:relative;z-index:90;display:inline-block;width:100%}
+.row-item-left > .dropdown-item-container{flex:1;min-width:0}
+.dropdown-item-container .search-input{width:100%;min-width:160px;height:28px}
+.dropdown-item-container .search-filter{
+	position:absolute;
+	top:32px;left:0;
+	width:280px;
+	max-height:380px;
+	min-height:48px;
+	padding:6px;
+	overflow:auto;
+	border:1px solid rgb(63 214 160 / .35);
+	border-radius:6px;
+	background:var(--bg-raised);
+	box-shadow:0 12px 30px rgb(0 0 0 / .6);
+}
+.dropdown-item-container .search-filter:empty::before{content:"—";display:block;padding:12px;color:var(--dim);text-align:center}
+.dropdown-item-container .search-filter .option{display:flex;align-items:center;gap:10px;height:44px;padding:0 6px;border-radius:4px;cursor:pointer}
+.dropdown-item-container .search-filter .option + .option{margin-top:2px}
+.dropdown-item-container .search-filter .option:hover{background:rgb(63 214 160 / .08)}
+.dropdown-item-container .search-filter .option.active{background:rgb(63 214 160 / .18);box-shadow:inset 3px 0 0 var(--accent)}
+.dropdown-item-container .search-filter .option .item-icon{width:36px;height:36px}
+.dropdown-item-container .search-filter .option .item-name{
+	color:var(--text-strong);
+	font-size:12.5px;
+	overflow:hidden;
+	display:-webkit-box;
+	-webkit-line-clamp:2;
+	-webkit-box-orient:vertical;
+}
+
+/* the menu of an item (UI.dropdown) */
+.dropdown-menu{
+	display:none;
+	position:absolute;
+	z-index:7000;
+	min-width:180px;
+	max-width:240px;
+	margin:0;
+	padding:4px;
+	list-style:none;
+	border:1px solid rgb(63 214 160 / .3);
+	border-radius:6px;
+	background:var(--bg-raised);
+	box-shadow:0 12px 30px rgb(0 0 0 / .6);
+}
+.dropdown-menu .dropdown-item{
+	justify-content:flex-start;
+	gap:8px;
+	width:100%;
+	height:30px;
+	padding:0 10px;
+	border:none;
+	border-radius:4px;
+	background:none;
+	color:var(--text);
+	font-size:12px;
+	font-weight:400;
+}
+.dropdown-menu .dropdown-item:not(:disabled):hover{background:rgb(63 214 160 / .12);box-shadow:none;color:var(--accent-pale)}
+.dropdown-menu .dropdown-item:disabled{opacity:.3}
+.dropdown-menu .dropdown-item.btn-danger{color:var(--danger)}
+.dropdown-menu .dropdown-item.btn-danger:not(:disabled):hover{background:rgb(239 68 68 / .15);color:#fecaca}
+hr.dropdown-divider{margin:4px -4px;border:none;border-top:1px solid var(--line)}
+
+/* ---- master editor (zelda-totk.master.js) ---- */
+#master-editor-loading{padding:40px 0;color:var(--muted)}
+.master-toolbar{position:sticky;top:-16px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 -20px 8px;padding:8px 20px;background:rgb(11 22 21 / .95)}
+#input-custom-filter{flex:1;min-width:180px;max-width:400px}
+.master-pages{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.master-pages select{width:72px}
+#page-prev,#page-next{padding:0 10px}
+#row-hashes-import{display:flex;align-items:center;gap:10px;margin-left:auto}
+#row-hashes-import.hide{display:none}
+table{width:100%;border-collapse:collapse}
+tr{height:36px;border-bottom:1px solid rgb(226 222 211 / .08)}
+tr:last-child{border-bottom:none}
+tr:hover{background:rgb(63 214 160 / .05)}
+td{padding:3px 6px}
+td:first-child{overflow-wrap:anywhere;font:12px/1.4 Consolas,ui-monospace,monospace}
+td:first-child label{cursor:help}
+td:last-child{width:260px}
+td input[type=text],td select{width:100%}
+td input + input{margin-top:3px}
+
+/* ---- opening a file: the note, and the drop zone made by savegame-editor.js ---- */
+#container-startup{flex:none;margin:16px 20px 0}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid rgb(252 196 19 / .3);border-radius:6px;background:rgb(252 196 19 / .06);color:var(--text);font-size:12px}
+.alert .btn-icon{margin-top:2px;color:var(--golden)}
+.alert p{margin:0;line-height:1.7}
+.alert strong{color:#fde68a}
+.alert a{margin-left:4px}
+#dragzone{
+	flex:1;
+	position:relative;
+	margin:12px 20px 20px;
+	padding:0 20px 20px;
+	border:2px dashed rgb(63 214 160 / .35);
+	border-radius:10px;
+	color:var(--muted);
+	text-align:center;
+	transition:border-color .2s, background-color .2s;
+}
+.dragging-files #dragzone{border-color:var(--accent);background:rgb(63 214 160 / .08);color:var(--accent-soft)}
+#dragzone-message{margin:max(40px, calc(50vh - 170px)) 0 28px;font-size:15px;line-height:2.6}
+#dragzone-message button{vertical-align:middle;margin-right:6px;height:40px;padding:0 20px;border-color:rgb(63 214 160 / .5);background:rgb(7 44 35 / .8);color:var(--accent-pale);font-size:15px}
+#dragzone-message button:hover{border-color:var(--accent);box-shadow:0 0 10px var(--glow)}
+#demo{border-color:transparent;background:none;color:var(--muted)}
+#demo u{color:var(--accent);text-underline-offset:3px}
+#demo:hover{background:rgb(255 255 255 / .05);box-shadow:none}
+#file-load{display:none}
+
+#credits{order:10;flex:none;padding:5px 16px;border-top:1px solid var(--line);color:var(--dim);font-size:11px;text-align:right}
+
+/* ---- toasts (UI.toast) ---- */
+#toasts-container{position:fixed;right:16px;bottom:36px;z-index:9500;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+#toasts-container .toast{
+	max-width:360px;
+	padding:8px 14px;
+	border:1px solid rgb(63 214 160 / .35);
+	border-radius:6px;
+	background:var(--bg-raised);
+	box-shadow:0 8px 24px rgb(0 0 0 / .5);
+	color:var(--text-strong);
+	font-size:12px;
+	pointer-events:auto;
+}
+#toasts-container .toast strong{color:var(--accent-soft)}
+
+/* ---- modals: <dialog> elements of the editor (UI.modal, UI.alert, UI.confirm) ---- */
+.modal{
+	min-width:320px;
+	max-width:min(720px, 94vw);
+	padding:18px 20px;
+	border:1px solid rgb(63 214 160 / .35);
+	border-radius:8px;
+	background:var(--bg);
+	box-shadow:0 20px 50px rgb(0 0 0 / .7);
+	color:var(--text);
+	line-height:1.6;
+}
+.modal::backdrop{background:rgb(0 0 0 / .6);backdrop-filter:blur(2px)}
+.modal-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--tan);font-size:15px;font-weight:500}
+.modal-header::before{content:"";flex:none;width:4px;height:14px;border-radius:2px;background:var(--accent);box-shadow:0 0 6px var(--glow)}
+.modal-body{color:var(--text)}
+.modal-footer{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.modal-footer.text-center{justify-content:center}
+.modal-footer > div{display:flex;gap:8px}
+.modal-footer.row{justify-content:space-between}
+#modal-hash-editor{width:min(720px, 94vw)}
+#modal-hash-editor-body{max-height:calc(100vh - 220px);overflow-y:auto;padding-right:6px}
+.row-master-mini{min-height:34px;padding:3px 0;border-bottom:1px solid rgb(226 222 211 / .06)}
+.row-master-mini > label{flex:1;min-width:0;overflow-wrap:anywhere}
+.row-master-mini > div{flex:none;display:flex;gap:4px;justify-content:flex-end}
+.row-master-mini input[type=text],.row-master-mini select{width:170px}
+.row-master-mini input.coordinate{width:96px}
+.modal-body input.changed,.modal-body select.changed{border-color:rgb(252 196 19 / .6);background-color:rgb(252 196 19 / .1)}
+
+/* ---- MarcDialogs ---- */
+.dialog-overlay,.dialog{visibility:hidden;opacity:0}
+.dialog-overlay.active,.dialog.active{visibility:visible;opacity:1;transition-delay:0s}
+.dialog-overlay{transition:visibility 0s .2s, opacity .2s;background:rgb(0 0 0 / .6)}
+.dialog{
+	position:absolute;top:0;left:0;
+	min-width:320px;
+	max-width:min(680px, 92%);
+	max-height:90%;
+	overflow:auto;
+	padding:18px 20px;
+	border:1px solid rgb(63 214 160 / .35);
+	border-radius:8px;
+	background:var(--bg);
+	box-shadow:0 20px 50px rgb(0 0 0 / .7);
+	line-height:1.7;
+	transform:translateY(-10px);
+	transition:visibility 0s .2s, opacity .2s ease-in, transform .2s ease-in;
+}
+.dialog.active{transform:translateY(0)}
+.buttons{display:flex;justify-content:center;gap:8px;margin-top:18px}
+#dialog-caption img{display:block;max-width:100%;border-radius:4px}
+
+/* choosing a save slot (SavegameEditor.showSavegameIndex) */
+#dialog-savegameindex{width:min(560px, 92vw)}
+#container-savegameslots{display:grid;gap:8px;max-height:70vh;overflow-y:auto}
+#container-savegameslots .row-item{align-items:center;min-height:0;padding:8px}
+#container-savegameslots .row-item:empty{display:none}
+#container-savegameslots .row-item-left{padding:0}
+#container-savegameslots .row-item-left img{display:block;width:192px;height:108px;border-radius:4px;object-fit:cover}
+#container-savegameslots .row-item-right{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:auto;flex:1;color:var(--muted);font-size:12px}
+
+/* ---- MarcTooltips ---- */
+.tooltip{
+	max-width:260px;
+	padding:4px 8px;
+	border:1px solid rgb(63 214 160 / .3);
+	border-radius:4px;
+	background:var(--bg-raised);
+	box-shadow:0 6px 16px rgb(0 0 0 / .4);
+	color:var(--text-strong);
+	font-size:11.5px;
+	line-height:1.4;
+	pointer-events:none;
+	visibility:hidden;
+	opacity:0;
+	z-index:8000;
+	transition:visibility 0s .2s, opacity .2s;
+}
+.tooltip.visible{visibility:visible;opacity:1;transition-delay:0s}
+.tooltip.position-up{margin-bottom:6px}
+.tooltip.position-down{margin-top:6px}
+.tooltip.position-left{margin-right:6px}
+.tooltip.position-right{margin-left:6px}
+/* the sections show their names: their tooltips are for the icon-only bar of narrow screens */
+.tooltip.dark{display:none}
+
+/* ---- narrow dialogs ---- */
+@media (max-width:900px){
+	.home-grid{grid-template-columns:minmax(0, 1fr)}
+}
+@media (max-width:720px){
+	.editor-nav{width:auto;padding:8px 6px}
+	.nav-link{padding:0 7px}
+	.nav-link span{display:none}
+	.tooltip.dark{display:block}
+	.editor-main{padding:12px 12px 0}
+	.tab-actions,.master-toolbar{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+	.master-toolbar{top:-12px}
+	.toolbar-inner{padding:8px 12px}
+	.file-name{display:none}
+	.item-list{grid-template-columns:minmax(0, 1fr)}
+	.field{flex-wrap:wrap}
+	.field > input[type=text],.field > select{width:130px}
+	#container-startup{margin:12px 12px 0}
+	#dragzone{margin:12px}
+	td:last-child{width:180px}
+}
+@media (max-width:420px){
+	.row-item{flex-direction:column;align-items:stretch}
+	.row-item-right{width:100%}
+	.btn-menu-floating{right:8px}
+}
