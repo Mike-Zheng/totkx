@@ -22,7 +22,11 @@
     <meta property="og:locale" content="zh_TW">
     <meta property="og:locale:alternate" content="en_US">
     <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:image" content="https://mike-zheng.github.io/totkx/assets/img/app/icon-512.png">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:image" content="https://mike-zheng.github.io/totkx/assets/img/app/icon-512.png">
     <meta name="twitter:title" content="Zonai+｜王國之淚互動地圖與攻略查表工具">
     <meta name="twitter:description" content="王國之淚互動地圖：天空、地表、地底三層，搜尋物件、克洛格、神廟與破魔之根。">
 
@@ -36,17 +40,23 @@
       }
     </script>
     <link rel="icon" href="favicon.ico">
+    <!-- Installed as an app (a phone's home screen, a desktop window): the name, colours and icons of
+         manifest.webmanifest; iOS takes its icon from the link below. -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Zonai+">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <!-- The first connections to the other sites are opened while the page is still being read. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- The interface font. Its stylesheet does not hold back the first paint (media is "print" until it
-         has arrived): the splash needs no text, and the text shows in a system font until then. -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap"
-      media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@200..900&display=swap"></noscript>
+    <!-- The interface font, served from the site: only the characters the app shows, in files the browser
+         downloads when a character of theirs is on the page (tools/subset-font.mjs writes them and this
+         stylesheet). The stylesheet does not hold back the first paint (media is "print" until it has
+         arrived): the splash needs no text, and the text shows in a system font until then. -->
+    <link rel="stylesheet" href="assets/fonts/chiron/chiron-goround-tc.css?v=c4e9990b51" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="assets/fonts/chiron/chiron-goround-tc.css?v=c4e9990b51"></noscript>
 
     <!-- The map: Leaflet and its plugins, at fixed versions. The integrity values are the SHA-384 of the
          files: a file that was changed on the CDN is refused instead of run (after changing a version,
@@ -69,7 +79,7 @@
       integrity="sha384-gdnax0otJ/CCgAgGlROZ9hwjxFtjIMr8FFnCHEwrpr4GHd+L0tVqjny3ZAxe4zkc" crossorigin="anonymous"></script>
     <script defer src="vendor/leaflet-tilelayer-nogap.js?v=3c426c71f2"></script>
 
-    <link rel="stylesheet" href="css/map.css?v=3186d8d9d4">
+    <link rel="stylesheet" href="css/map.css?v=244a6916d5">
     <!-- The picture of the whole world that the map shows under its tiles: asked for now, not once the
          app has started and made the map, so that the map is not black while its tiles load. -->
     <link rel="preload" as="image" href="assets/img/tiles/Surface/0/0_0.webp">
@@ -82,14 +92,21 @@
       #boot code { font: 12.5px ui-monospace, Consolas, monospace; color: #74e6bb; }
       #boot .boot-error { max-width: 34rem; text-align: left; }
       #boot .boot-error h1 { margin: 0 0 8px; font-size: 16px; color: #fcc413; }
+      #boot .boot-error p { margin: 0 0 12px; }
+      #boot .boot-error button { height: 32px; padding: 0 14px; border: 1px solid #e9e1d166; border-radius: 6px; background: #ffffff14; color: inherit; font: inherit; cursor: pointer; }
+      #boot .boot-error button:hover { background: #ffffff26; }
+      #boot .boot-error details { margin-top: 16px; color: #ada593; font-size: 12.5px; }
+      #boot .boot-error summary { cursor: pointer; }
       #boot .boot-error pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monospace, Consolas, monospace; color: #ada593; }
       /* #boot fades out once the app has started (js/main.js), unless js/splash.js drew the splash: the
          splash opens on the app by itself. The splash's eye is just above #boot, at z-index 20001. */
       #boot { z-index: 20000; transition: opacity .2s ease; } /* Above the map and the app's highest layer (tooltips, z-index 10000). */
       #boot.boot-done { opacity: 0; pointer-events: none; }
     </style>
-    <link rel="stylesheet" href="css/app.css?v=e8f3502fb2" data-app-css>
-    <link rel="modulepreload" href="js/main.js?v=385b5bdefc">
+    <link rel="stylesheet" href="css/app.css?v=d856ea96d1" data-app-css>
+    <link rel="modulepreload" href="js/main.js?v=2943883f5c">
+    <link rel="modulepreload" href="js/start-73NDFPLR.js">
+    <link rel="modulepreload" href="js/chunk-IUU3RENA.js">
     <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/data/startup.dat?v=5788947cf4" data-startup-data>
     <meta name="service-worker" content="sw.js">
   </head>
@@ -116,6 +133,6 @@
     </noscript>
     <!-- The splash screen: a plain script, run right away, that draws it in #boot. -->
     <script src="js/splash.js?v=ff0798e010" fetchpriority="high"></script>
-    <script type="module" src="js/main.js?v=385b5bdefc"></script>
+    <script type="module" src="js/main.js?v=2943883f5c"></script>
   </body>
 </html>

@@ -63,6 +63,12 @@
   transition: opacity 0.1s linear;
 }
 
+/* A name that would be written over a more important one (js/map/declutter.js). Leaflet sets the
+   opacity of a tooltip on the element itself. */
+.map-location.map-location-covered {
+  opacity: 0 !important;
+}
+
 /* Place names */
 .map-location {
   margin-top: 5px;
