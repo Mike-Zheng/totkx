@@ -113,6 +113,14 @@
   margin-top: -4px;
 }
 
+/* A name takes clicks in collection mode only, where a click ticks it; never one that is covered. */
+.map-location.leaflet-interactive {
+  pointer-events: none;
+}
+.collecting .map-location.leaflet-interactive:not(.map-location-covered) {
+  pointer-events: auto;
+}
+
 /* Collection mode: a place not visited yet, in a hollow frame (hollow letters do not read at this size). */
 .map-location.collect-todo {
   border: 1.5px solid #7dd3fc;

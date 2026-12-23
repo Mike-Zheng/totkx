@@ -1,5 +1,5 @@
 /*! Zonai+ © 2026 mikezheng. All rights reserved. This file is compiled output: no part of it may be reproduced, distributed or modified without prior written permission, and it may not be used to train machine learning or AI models. Unofficial fan project, not affiliated with or endorsed by Nintendo. The Legend of Zelda: Tears of the Kingdom is a trademark of Nintendo. */
-const BUILD = { "tiles": "e1373a86e0894525", "files": "285f028447365f8e" };
+const BUILD = { "tiles": "e1373a86e0894525", "files": "160700fcb677ec54" };
 const SCOPE = self.registration.scope;
 const PREFIX = `zonai-plus|${SCOPE}|`;
 const CACHES = BUILD && {
