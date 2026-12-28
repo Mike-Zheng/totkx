@@ -133,6 +133,21 @@
 .map-location.collect-todo .location-marker-type {
   color: #7dd3fc;
 }
+/* Found: a check mark before the name (js/map/markers.js PlaceLabel). */
+.map-location.collect-done::before {
+  content: '✓';
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-right: 4px;
+  border: 1.5px solid #fff;
+  border-radius: 9999px;
+  background: #0f5132;
+  color: #fff;
+  font: 700 9px/10px sans-serif;
+  text-align: center;
+  vertical-align: 1px;
+}
 
 /* Names under the icons (shrines, villages, shops...): only when zoomed in. */
 .map-marker {
@@ -350,4 +365,14 @@
 }
 .height-legend-sample:hover {
   outline: 1px solid white;
+}
+
+/* The "I'm here" pin (map/hereMarker.js): it stands on its point. */
+.here-pin {
+  background: none;
+  border: none;
+}
+.here-pin svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px #000a);
 }
