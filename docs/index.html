@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8">
     <title>Zonai+｜薩爾達傳說 王國之淚 互動地圖與攻略查表工具</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Only the map zooms, by itself: the page never does (see also touch-action and the script below). For
+         larger text there is a setting. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 
     <!-- What the site is, for search engines, AI assistants and link previews. -->
     <meta name="description" content="Zonai+ 是《薩爾達傳說 王國之淚》的互動地圖與攻略查表工具：在天空、地表、地底三層地圖上搜尋任何物件、素材、魔物、寶箱、克洛格、神廟與破魔之根，附圖鑑，支援繁體中文、English、日本語。">
@@ -46,7 +48,20 @@
     <link rel="apple-touch-icon" href="assets/img/app/apple-touch-icon.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Zonai+">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <!-- "black", not "black-translucent", under which the page would go. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <script>
+      // The browser says that the site can be installed, maybe before the app has started: kept for
+      // js/services/install.js.
+      addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        window.installPrompt = event;
+      });
+      // Safari on an iPhone lets two fingers zoom any page, whatever its viewport says. The map has its
+      // own zoom, which does not come from these events.
+      for (const type of ['gesturestart', 'gesturechange'])
+        document.addEventListener(type, event => event.preventDefault(), { passive: false });
+    </script>
 
     <!-- The first connections to the other sites are opened while the page is still being read. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -85,6 +100,9 @@
     <link rel="preload" as="image" href="assets/img/tiles/Surface/0/0_0.webp">
 
     <style>
+      /* Fingers scroll, but neither two of them nor a double tap zooms the page. The map (Leaflet) takes all
+         the gestures made on it for itself. */
+      html { touch-action: pan-x pan-y; }
       /* Until css/app.css is ready. */
       html, body, #app { height: 100%; margin: 0; background: #000; color: #e9e1d1; }
       #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -103,10 +121,10 @@
       #boot { z-index: 20000; transition: opacity .2s ease; } /* Above the map and the app's highest layer (tooltips, z-index 10000). */
       #boot.boot-done { opacity: 0; pointer-events: none; }
     </style>
-    <link rel="stylesheet" href="css/app.css?v=f9675ccd3b" data-app-css>
-    <link rel="modulepreload" href="js/main.js?v=fcf4c409fc">
-    <link rel="modulepreload" href="js/start-ZUDU3XH2.js">
-    <link rel="modulepreload" href="js/chunk-DVQLX3K4.js">
+    <link rel="stylesheet" href="css/app.css?v=068c3e280b" data-app-css>
+    <link rel="modulepreload" href="js/main.js?v=34546097a4">
+    <link rel="modulepreload" href="js/start-LQLQZ6R5.js">
+    <link rel="modulepreload" href="js/chunk-ZNSGHJY4.js">
     <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/data/startup.dat?v=294ca21981" data-startup-data>
     <meta name="service-worker" content="sw.js">
   </head>
@@ -133,6 +151,6 @@
     </noscript>
     <!-- The splash screen: a plain script, run right away, that draws it in #boot. -->
     <script src="js/splash.js?v=ff0798e010" fetchpriority="high"></script>
-    <script type="module" src="js/main.js?v=fcf4c409fc"></script>
+    <script type="module" src="js/main.js?v=34546097a4"></script>
   </body>
 </html>

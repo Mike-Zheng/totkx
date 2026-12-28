@@ -22,7 +22,14 @@
 			document.head.appendChild(folder);
 		}
 	</script>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<!-- As the page of the app (../index.html), it does not zoom. -->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+	<style>html{touch-action:pan-x pan-y}</style>
+	<script type="text/javascript">
+		['gesturestart','gesturechange'].forEach(function(type){
+			document.addEventListener(type, function(event){event.preventDefault();}, {passive:false});
+		});
+	</script>
 	<link href="../assets/fonts/chiron/chiron-goround-tc.css" rel="stylesheet"/>
 	<link type="text/css" rel="stylesheet" href="./editor.css" media="all"/>
 	<script type="text/javascript" src="./lib/cash.min.js?version=1"></script>
