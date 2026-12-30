@@ -70,8 +70,8 @@
          downloads when a character of theirs is on the page (tools/subset-font.mjs writes them and this
          stylesheet). The stylesheet does not hold back the first paint (media is "print" until it has
          arrived): the splash needs no text, and the text shows in a system font until then. -->
-    <link rel="stylesheet" href="assets/fonts/chiron/chiron-goround-tc.css?v=32342ee9e3" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="assets/fonts/chiron/chiron-goround-tc.css?v=32342ee9e3"></noscript>
+    <link rel="stylesheet" href="assets/fonts/chiron/chiron-goround-tc.css?v=700b1ef905" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="assets/fonts/chiron/chiron-goround-tc.css?v=700b1ef905"></noscript>
 
     <!-- The map: Leaflet and its plugins, at fixed versions. The integrity values are the SHA-384 of the
          files: a file that was changed on the CDN is refused instead of run (after changing a version,
@@ -121,11 +121,11 @@
       #boot { z-index: 20000; transition: opacity .2s ease; } /* Above the map and the app's highest layer (tooltips, z-index 10000). */
       #boot.boot-done { opacity: 0; pointer-events: none; }
     </style>
-    <link rel="stylesheet" href="css/app.css?v=068c3e280b" data-app-css>
-    <link rel="modulepreload" href="js/main.js?v=34546097a4">
-    <link rel="modulepreload" href="js/start-LQLQZ6R5.js">
-    <link rel="modulepreload" href="js/chunk-ZNSGHJY4.js">
-    <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/data/startup.dat?v=294ca21981" data-startup-data>
+    <link rel="stylesheet" href="css/app.css?v=e6f08cb5d4" data-app-css>
+    <link rel="modulepreload" href="js/main.js?v=8d9d8a3c13">
+    <link rel="modulepreload" href="js/start-5K3LV263.js">
+    <link rel="modulepreload" href="js/chunk-XI4PNYTB.js">
+    <link rel="preload" as="fetch" crossorigin="anonymous" href="assets/data/startup.dat?v=68dc1d7622" data-startup-data>
     <meta name="service-worker" content="sw.js">
   </head>
   <body>
@@ -151,6 +151,6 @@
     </noscript>
     <!-- The splash screen: a plain script, run right away, that draws it in #boot. -->
     <script src="js/splash.js?v=ff0798e010" fetchpriority="high"></script>
-    <script type="module" src="js/main.js?v=34546097a4"></script>
+    <script type="module" src="js/main.js?v=8d9d8a3c13"></script>
   </body>
 </html>
